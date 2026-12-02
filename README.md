@@ -65,7 +65,7 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 | Tool | Title | Effect | What it does |
 | --- | --- | --- | --- |
 | `get_account` | Account and credits | Read-only | The account, its available and held credits, and capabilities. |
-| `get_catalog` | Catalog | Read-only | Voices, backgrounds, templates and upload rules accepted by create_quote. |
+| `get_catalog` | Catalog | Read-only | Backgrounds, templates, languages and upload rules accepted by create_quote, with how many voices and music tracks exist. Find voices with list_voices and tracks with list_music. |
 | `list_languages` | Languages | Read-only | Narration languages, their accents and which voice tiers each offers. Use a code with list_voices and create_quote. |
 | `list_voices` | Voices | Read-only | Voices for one language, with optional filters. Pass a voice's id to create_quote as voiceId. |
 | `list_music` | Music | Read-only | Background music tracks, filtered by genre or searched. Pass a track's id to create_quote as musicTrackId. |
@@ -73,11 +73,11 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 | `create_video` | Create a video | Writes, destructive | Start generation from a quote. Credits are held until it finishes. Poll get_video for progress. |
 | `get_video` | Video progress | Read-only | Status, progress percent and, when finished, the project ID. Once status is succeeded and hasRenderedMedia is true, call get_video_link for the MP4. |
 | `get_video_link` | MP4 download link | Read-only | A short-lived (at most 10 minutes) download URL for a finished video's MP4; anyone with the URL can download it. Call again for a fresh one. Errors with PREVIEW_EXPIRED once the project has been deleted. |
-| `list_videos` | Videos | Read-only | The account's videos, newest first, with status and progress. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
+| `list_videos` | Videos | Read-only | The account's videos, newest first, with title, status and progress. projectExpired is true for a video deleted with its project after 48 hours. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
 | `cancel_video` | Cancel a video | Writes, destructive | Cancel a running job; held credits are returned. |
 | `list_projects` | Projects | Read-only | The account's editable projects, newest first. |
 | `get_project` | Project composition | Read-only | Title, script, scenes, captions and music of a project's current revision. |
-| `export_video` | Export a project | Writes, destructive | Render a project's current revision to a 1080p MP4, for a project that was edited in the studio after it was made. A new video needs no export: use get_video_link. Needs an API key with the projects:write permission; an app connected by login never has it, so on FORBIDDEN tell the user instead of retrying. The result's credits field is what this export costs; they are held while it runs and returned if it fails. Poll get_export. |
+| `export_video` | Export a project | Writes, destructive | Render a project's current revision to a 1080p MP4, for a project that was edited in the studio after it was made. A new video needs no export: use get_video_link. Needs an API key with the projects:write permission ('Save and edit projects', not ticked by default; get_account shows capabilities.canExport); an app connected by login never has it, so on FORBIDDEN tell the user instead of retrying. The result's credits field is what this export costs; they are held while it runs and returned if it fails. Poll get_export. |
 | `get_export` | Export progress and link | Read-only | Status and progress of an export from export_video. Once status is succeeded the result carries url, a short-lived (at most 10 minutes) download link for the MP4; call again for a fresh one. |
 | `get_credit_history` | Credit history | Read-only | What added and used the account's credits, newest first: grants, purchases, holds for videos and exports, and credits returned. Use nextCursor as cursor for the next page. |
 | `list_references` | Reference videos | Read-only | Up to 12 videos of a YouTube channel (no Shorts or live streams), or the one video of a video link, to pass to write_script. |
