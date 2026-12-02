@@ -1,0 +1,24 @@
+{
+  "name": "sceneflux",
+  "description": "SceneFlux turns a script or a theme into a narrated long-form video.",
+  "owner": {
+    "name": "Fabric Intelligence Pty Ltd",
+    "url": "https://sceneflux.ai"
+  },
+  "plugins": [
+    {
+      "name": "sceneflux",
+      "source": "./",
+      "description": "Make a narrated long-form video from a script or a theme with the SceneFlux remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Fabric Intelligence Pty Ltd",
+        "url": "https://sceneflux.ai"
+      },
+      "homepage": "https://sceneflux.ai/developers",
+      "license": "MIT",
+      "category": "video",
+      "keywords": ["video", "mcp", "narration"]
+    }
+  ]
+}

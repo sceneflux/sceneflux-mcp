@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sceneflux": {
+      "serverUrl": "https://sceneflux.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer sf_YOUR_API_KEY"
+      }
+    }
+  }
+}

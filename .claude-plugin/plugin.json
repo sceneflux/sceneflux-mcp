@@ -1,0 +1,35 @@
+{
+  "name": "sceneflux",
+  "displayName": "SceneFlux",
+  "version": "1.0.0",
+  "description": "Make a narrated long-form video from a script or a theme with the SceneFlux remote MCP server.",
+  "author": {
+    "name": "Fabric Intelligence Pty Ltd",
+    "url": "https://sceneflux.ai"
+  },
+  "homepage": "https://sceneflux.ai/developers",
+  "repository": "https://github.com/sceneflux/sceneflux-mcp",
+  "license": "MIT",
+  "keywords": ["video", "mcp", "narration", "documentary"],
+  "documentationUrl": "https://sceneflux.ai/developers",
+  "privacyPolicyUrl": "https://sceneflux.ai/legal/privacy.html",
+  "termsOfServiceUrl": "https://sceneflux.ai/legal/terms.html",
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "SceneFlux API key",
+      "description": "From the studio, API & MCP. Sent as Authorization: Bearer.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "sceneflux": {
+      "type": "http",
+      "url": "https://sceneflux.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
+      }
+    }
+  }
+}

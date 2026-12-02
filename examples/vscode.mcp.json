@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "sceneflux": {
+      "type": "http",
+      "url": "https://sceneflux.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:sceneflux-api-key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "sceneflux-api-key",
+      "description": "SceneFlux API key (sf_...). Sent as Authorization: Bearer.",
+      "password": true
+    }
+  ]
+}

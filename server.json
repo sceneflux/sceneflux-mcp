@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.sceneflux/sceneflux",
+  "title": "SceneFlux",
+  "description": "Turn a script into a narrated long-form video and download the MP4.",
+  "version": "1.0.0",
+  "websiteUrl": "https://sceneflux.ai",
+  "repository": {
+    "url": "https://github.com/sceneflux/sceneflux-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://sceneflux.ai/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sceneflux.ai/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token. The value must be the word Bearer, a space, and your SceneFlux API key.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {api_key}",
+          "variables": {
+            "api_key": {
+              "description": "SceneFlux API key from the studio (API & MCP). It starts with sf_.",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "sf_..."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

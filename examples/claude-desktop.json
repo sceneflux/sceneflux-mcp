@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "sceneflux": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://sceneflux.ai/mcp",
+        "--header",
+        "Authorization:${SCENEFLUX_AUTH}"
+      ],
+      "env": {
+        "SCENEFLUX_AUTH": "Bearer sf_YOUR_API_KEY"
+      }
+    }
+  }
+}
