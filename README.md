@@ -62,27 +62,27 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 `create_video`, `export_video`, and `write_script` are the tools that spend credits. Ask the user before you call them. Reuse the same `idempotencyKey` (8 to 200 characters) when you retry a write, so a timeout does not pay twice.
 
 <!-- tools:start -->
-| Tool | Title | What it does |
-| --- | --- | --- |
-| `get_account` | Account and credits | The account, its available and held credits, and capabilities. |
-| `get_catalog` | Catalog | Voices, backgrounds, templates and upload rules accepted by create_quote. |
-| `list_languages` | Languages | Narration languages, their accents and which voice tiers each offers. Use a code with list_voices and create_quote. |
-| `list_voices` | Voices | Voices for one language, with optional filters. Pass a voice's id to create_quote as voiceId. |
-| `list_music` | Music | Background music tracks, filtered by genre or searched. Pass a track's id to create_quote as musicTrackId. |
-| `create_quote` | Price a script | Price a video from a script. Returns a quote ID valid for 15 minutes; pass it to create_video. |
-| `create_video` | Create a video | Start generation from a quote. Credits are held until it finishes. Poll get_video for progress. |
-| `get_video` | Video progress | Status, progress percent and, when finished, the project ID. Once status is succeeded and hasRenderedMedia is true, call get_video_link for the MP4. |
-| `get_video_link` | MP4 download link | A short-lived (at most 10 minutes) download URL for a finished video's MP4; anyone with the URL can download it. Call again for a fresh one. Errors with PREVIEW_EXPIRED once the project has been deleted. |
-| `list_videos` | Videos | The account's videos, newest first, with status and progress. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
-| `cancel_video` | Cancel a video | Cancel a running job; held credits are returned. |
-| `list_projects` | Projects | The account's editable projects, newest first. |
-| `get_project` | Project composition | Title, script, scenes, captions and music of a project's current revision. |
-| `export_video` | Export a project | Render a project's current revision to a 1080p MP4, for a project that was edited in the studio after it was made. A new video needs no export: use get_video_link. Needs an API key with the projects:write permission; an app connected by login never has it, so on FORBIDDEN tell the user instead of retrying. The result's credits field is what this export costs; they are held while it runs and returned if it fails. Poll get_export. |
-| `get_export` | Export progress and link | Status and progress of an export from export_video. Once status is succeeded the result carries url, a short-lived (at most 10 minutes) download link for the MP4; call again for a fresh one. |
-| `get_credit_history` | Credit history | What added and used the account's credits, newest first: grants, purchases, holds for videos and exports, and credits returned. Use nextCursor as cursor for the next page. |
-| `list_references` | Reference videos | Up to 12 videos of a YouTube channel (no Shorts or live streams), or the one video of a video link, to pass to write_script. |
-| `write_script` | Write a script | Write a script and title in the voice of 2-3 of a channel's videos (or one video link). Uses one of the plan's monthly AI scripts, else 4 credits; refunded if it fails. Runs in the background (1-5 minutes): poll get_script. Calling again with the same arguments within 24 hours returns the same script instead of paying for another; pass a new idempotencyKey to write another. Facts in the result must be checked before publishing. |
-| `get_script` | Script | Status of a script and, once written, its title and text. Pass the text to create_quote to make a video. |
+| Tool | Title | Effect | What it does |
+| --- | --- | --- | --- |
+| `get_account` | Account and credits | Read-only | The account, its available and held credits, and capabilities. |
+| `get_catalog` | Catalog | Read-only | Voices, backgrounds, templates and upload rules accepted by create_quote. |
+| `list_languages` | Languages | Read-only | Narration languages, their accents and which voice tiers each offers. Use a code with list_voices and create_quote. |
+| `list_voices` | Voices | Read-only | Voices for one language, with optional filters. Pass a voice's id to create_quote as voiceId. |
+| `list_music` | Music | Read-only | Background music tracks, filtered by genre or searched. Pass a track's id to create_quote as musicTrackId. |
+| `create_quote` | Price a script | Writes | Price a video from a script. Returns a quote ID valid for 15 minutes; pass it to create_video. |
+| `create_video` | Create a video | Writes, destructive | Start generation from a quote. Credits are held until it finishes. Poll get_video for progress. |
+| `get_video` | Video progress | Read-only | Status, progress percent and, when finished, the project ID. Once status is succeeded and hasRenderedMedia is true, call get_video_link for the MP4. |
+| `get_video_link` | MP4 download link | Read-only | A short-lived (at most 10 minutes) download URL for a finished video's MP4; anyone with the URL can download it. Call again for a fresh one. Errors with PREVIEW_EXPIRED once the project has been deleted. |
+| `list_videos` | Videos | Read-only | The account's videos, newest first, with status and progress. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
+| `cancel_video` | Cancel a video | Writes, destructive | Cancel a running job; held credits are returned. |
+| `list_projects` | Projects | Read-only | The account's editable projects, newest first. |
+| `get_project` | Project composition | Read-only | Title, script, scenes, captions and music of a project's current revision. |
+| `export_video` | Export a project | Writes, destructive | Render a project's current revision to a 1080p MP4, for a project that was edited in the studio after it was made. A new video needs no export: use get_video_link. Needs an API key with the projects:write permission; an app connected by login never has it, so on FORBIDDEN tell the user instead of retrying. The result's credits field is what this export costs; they are held while it runs and returned if it fails. Poll get_export. |
+| `get_export` | Export progress and link | Read-only | Status and progress of an export from export_video. Once status is succeeded the result carries url, a short-lived (at most 10 minutes) download link for the MP4; call again for a fresh one. |
+| `get_credit_history` | Credit history | Read-only | What added and used the account's credits, newest first: grants, purchases, holds for videos and exports, and credits returned. Use nextCursor as cursor for the next page. |
+| `list_references` | Reference videos | Read-only | Up to 12 videos of a YouTube channel (no Shorts or live streams), or the one video of a video link, to pass to write_script. |
+| `write_script` | Write a script | Writes, destructive | Write a script and title in the voice of 2-3 of a channel's videos (or one video link). Uses one of the plan's monthly AI scripts, else 4 credits; refunded if it fails. Runs in the background (1-5 minutes): poll get_script. Calling again with the same arguments within 24 hours returns the same script instead of paying for another; pass a new idempotencyKey to write another. Facts in the result must be checked before publishing. |
+| `get_script` | Script | Read-only | Status of a script and, once written, its title and text. Pass the text to create_quote to make a video. |
 
 `list_references`, `write_script`, `get_script` are offered only while the deployment has AI scripts switched on. Where they are absent, write the narration yourself and pass it to `create_quote`.
 <!-- tools:end -->
