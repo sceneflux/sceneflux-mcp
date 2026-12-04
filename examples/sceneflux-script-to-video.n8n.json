@@ -1,0 +1,469 @@
+{
+  "name": "SceneFlux: script to video",
+  "nodes": [
+    {
+      "id": "sf-1",
+      "name": "Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300],
+      "parameters": {}
+    },
+    {
+      "id": "sf-2",
+      "name": "Your script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 300],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "script",
+              "type": "string",
+              "value": "In 1969, three astronauts left Earth. Four days later, two of them walked on the Moon."
+            },
+            {
+              "id": "a2",
+              "name": "voiceId",
+              "type": "string",
+              "value": "aurora"
+            },
+            {
+              "id": "a3",
+              "name": "api",
+              "type": "string",
+              "value": "https://sceneflux.ai/v1"
+            },
+            {
+              "id": "a4",
+              "name": "runId",
+              "type": "string",
+              "value": "=n8n-{{ $execution.id }}-{{ $now.toMillis() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-3",
+      "name": "Price the script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SceneFlux API key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/quotes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Your script').first().json.runId }}-quote"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ draftRevision: 1, input: { mode: \"script\", script: $json.script, voiceId: $json.voiceId, backgroundId: \"bg-0\", subtitles: true, music: true } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-4",
+      "name": "Start the video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SceneFlux API key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Your script').first().json.api }}/jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Your script').first().json.runId }}-job"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ quoteId: $json.id, draftRevision: 1 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-5",
+      "name": "Wait 20 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [880, 300],
+      "webhookId": "sceneflux-wait",
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "sf-6",
+      "name": "Check the video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SceneFlux API key"
+        }
+      },
+      "parameters": {
+        "url": "={{ $('Your script').first().json.api }}/jobs/{{ $('Start the video').first().json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-7",
+      "name": "Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1320, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-8",
+      "name": "Still working?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1540, 480],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "cancelled",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c4",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 1080,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-9",
+      "name": "Video failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [1760, 480],
+      "parameters": {
+        "errorMessage": "={{ ['failed', 'cancelled'].includes($json.status) ? 'The video was ' + $json.status + ($json.error ? ': ' + $json.error.message : '') + '. Its credits were returned.' : 'The video is still ' + $json.status + ' after the last check. It keeps going: look for it in Projects.' }}"
+      }
+    },
+    {
+      "id": "sf-10",
+      "name": "Get the download link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SceneFlux API key"
+        }
+      },
+      "parameters": {
+        "url": "={{ $('Your script').first().json.api }}/jobs/{{ $json.id }}/video?download=1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sf-11",
+      "name": "Got the link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1760, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 302,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sf-12",
+      "name": "No download link",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [1980, 480],
+      "parameters": {
+        "errorMessage": "={{ 'The video is finished but its download link was refused: HTTP ' + $json.statusCode + ($json.body && $json.body.message ? ' (' + $json.body.message + ')' : '') + '.' }}"
+      }
+    },
+    {
+      "id": "sf-13",
+      "name": "Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1980, 300],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "video_id",
+              "type": "string",
+              "value": "={{ $('Start the video').first().json.id }}"
+            },
+            {
+              "id": "r2",
+              "name": "download_url",
+              "type": "string",
+              "value": "={{ $('Get the download link').first().json.headers.location }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run": {
+      "main": [
+        [
+          {
+            "node": "Your script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your script": {
+      "main": [
+        [
+          {
+            "node": "Price the script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Price the script": {
+      "main": [
+        [
+          {
+            "node": "Start the video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start the video": {
+      "main": [
+        [
+          {
+            "node": "Wait 20 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20 seconds": {
+      "main": [
+        [
+          {
+            "node": "Check the video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the video": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Get the download link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still working?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still working?": {
+      "main": [
+        [
+          {
+            "node": "Wait 20 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Video failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the download link": {
+      "main": [
+        [
+          {
+            "node": "Got the link?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Got the link?": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No download link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

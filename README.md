@@ -10,13 +10,34 @@ Authorization: Bearer sf_YOUR_API_KEY
 
 The header name is `Authorization`. The value is the word `Bearer`, a space, and the key. Create the key in the studio under API & MCP (`https://sceneflux.ai/studio/integrations`). It is shown once. A browser session cookie is rejected. A new key has *Read videos and account data* and *Create and manage videos* ticked, which covers making and watching videos. Also tick *Save and edit projects* for `export_video`, and the AI script scopes for `list_references`, `write_script` and `get_script`; without them those tools answer `FORBIDDEN`.
 
-The same call without a key answers **401** `UNAUTHENTICATED` (checked 2026-12-02). That is expected. `tools/list` needs a key because every tool runs as the account that owns the key.
+The Claude and ChatGPT apps connect by signing in to SceneFlux instead, with no key: see [Connect by signing in](#connect-by-signing-in).
+
+Without a key, `initialize` and every tool call answer **401** `UNAUTHENTICATED`, which is also what starts sign-in in an AI app that connects by OAuth. A lone `tools/list` with no key returns the tool list, so MCP directories can index it; running a tool still needs the key, because every tool runs as the account that owns it.
 
 Product and accounts: [sceneflux.ai](https://sceneflux.ai). Developer page: [sceneflux.ai/developers](https://sceneflux.ai/developers). Operated by Fabric Intelligence Pty Ltd, Melbourne.
 
-## Quick start
+## Connect by signing in
 
-Replace `sf_YOUR_API_KEY` with your key. Do not commit a real key.
+For the Claude and ChatGPT apps. No API key is involved. Each app decides which of its plans can add a custom connector.
+
+**Claude**
+
+1. Open [Add SceneFlux to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SceneFlux&connectorUrl=https%3A%2F%2Fsceneflux.ai%2Fmcp). Claude shows its Add custom connector dialog with the name SceneFlux and the address `https://sceneflux.ai/mcp` already filled in; check them and confirm.
+2. Choose Connect. Claude sends you to SceneFlux, where you sign in and see what it asks to do.
+3. Choose Allow. You are sent back to Claude, and the SceneFlux tools are there in a new chat.
+
+**ChatGPT**
+
+1. On the web, open `chatgpt.com/plugins`, select the plus button, then Add custom MCP server.
+2. Enter a name, and `https://sceneflux.ai/mcp` as the Server URL. For authentication choose OAuth.
+3. Accept the risk notice and select Create as a plugin. When ChatGPT sends you to SceneFlux, sign in and choose Allow.
+4. Install the plugin, then type `@` in a chat and pick it.
+
+An app connected this way can read your videos and account, make videos, which spends your credits, and write scripts where AI scripts are switched on. It cannot run `export_video`; that needs an API key with *Save and edit projects*. To end the connection, disconnect the app in the studio under API & MCP (`https://sceneflux.ai/studio/integrations`).
+
+## Connect with an API key
+
+Replace `sf_YOUR_API_KEY` with your key in the examples below. Do not commit a real key.
 
 ### Claude Code
 
@@ -89,6 +110,16 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 
 An agent that will make a video should follow `skills/make-video/SKILL.md`.
 
+## n8n workflow
+
+`examples/sceneflux-script-to-video.n8n.json` is a ready workflow for n8n. It uses the REST API with your API key, not MCP: your script goes in, and the video's download link comes out. It prices the script, starts the video, waits for it and fetches the link.
+
+1. In n8n: Workflows → Import from file, and pick the downloaded file.
+2. Create a Header Auth credential named “SceneFlux API key”: name Authorization, value Bearer followed by your key. Choose it in the four HTTP nodes.
+3. Put your script in the “Your script” node and run the workflow. “Result” holds the video's ID and its download link.
+
+The file holds no key: n8n keeps yours in the credential. Running it makes a video and spends the quoted credits.
+
 ## Pricing and credits
 
 Prices below are the published rates in the product, in US dollars before tax. The site shows Australian dollars, GST included, to visitors in Australia. The charge for a video is the quote from `create_quote`, not a guess from this table. A high-quality voice adds a per-minute surcharge that the catalog shows; a standard voice does not.
@@ -116,6 +147,10 @@ claude plugin install sceneflux@sceneflux
 ```
 
 Enabling it asks for the API key (`userConfig.api_key`). The plugin sends `Authorization: Bearer <key>` to `https://sceneflux.ai/mcp`. The skill `make-video` ships in `skills/make-video/`.
+
+## Support
+
+Questions about the server, a key or your account: [support@sceneflux.ai](mailto:support@sceneflux.ai).
 
 ## Terms and privacy
 
