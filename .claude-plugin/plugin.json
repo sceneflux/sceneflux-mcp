@@ -18,7 +18,7 @@
     "api_key": {
       "type": "string",
       "title": "SceneFlux API key",
-      "description": "From the studio, API & MCP. Sent as Authorization: Bearer.",
+      "description": "From the studio, Developers page. Sent as Authorization: Bearer.",
       "sensitive": true,
       "required": true
     }

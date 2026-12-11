@@ -29,7 +29,7 @@
           "value": "Bearer {api_key}",
           "variables": {
             "api_key": {
-              "description": "SceneFlux API key from the studio (API & MCP). It starts with sf_.",
+              "description": "SceneFlux API key from the studio (Developers page). It starts with sf_.",
               "isRequired": true,
               "isSecret": true,
               "placeholder": "sf_..."
