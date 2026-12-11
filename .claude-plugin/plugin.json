@@ -1,7 +1,7 @@
 {
   "name": "sceneflux",
   "displayName": "SceneFlux",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Make a narrated long-form video from a script or a theme with the SceneFlux remote MCP server.",
   "author": {
     "name": "Fabric Intelligence Pty Ltd",
@@ -18,7 +18,7 @@
     "api_key": {
       "type": "string",
       "title": "SceneFlux API key",
-      "description": "From the studio, Developers page. Sent as Authorization: Bearer.",
+      "description": "From the studio Developers page. Sent as Authorization: Bearer.",
       "sensitive": true,
       "required": true
     }
