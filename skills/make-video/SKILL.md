@@ -12,7 +12,7 @@ metadata:
 
 SceneFlux turns a narration script into a finished long-form video: voice, footage, captions, and music. You do not render it yourself. You call the tools, wait, and give the user the download link.
 
-Spend credits only after the user agrees. A quote is not a charge. `create_video`, `export_video`, and `write_script` are the calls that spend credits.
+Spend credits only after the user agrees. A quote is not a charge. `create_video`, `export_video`, `write_script`, and `generate_thumbnail` are the calls that spend credits.
 
 ## Before you start
 
@@ -45,6 +45,8 @@ Otherwise write a narration of the length they asked for, in their language, and
 
 `export_video` is only for a project that was edited in the studio after it was made. It needs an API key with `projects:write`. A key from a signed-in app does not have that scope: on `FORBIDDEN`, tell the user instead of retrying. Poll `get_export` and use its `url` when status is `succeeded`.
 
+If the user wants a YouTube thumbnail and `generate_thumbnail` is in your tool list, call it with the video's title and its `projectId`. It uses one of the plan's monthly AI thumbnails, or 4 credits: tell them that and wait for a yes. Poll `get_thumbnail` and give them `result.url`, a JPEG link that lasts at most 10 minutes.
+
 ## What a video costs
 
 These figures are the published rates (65 credits plus about 3.7 a minute, and 7 a minute past 15 minutes). `create_quote` is the price that will be charged; use it, not a guess.
@@ -55,4 +57,4 @@ These figures are the published rates (65 credits plus about 3.7 a minute, and 7
 
 ## Done when
 
-The user has a working MP4 url, or a clear reason the video was not made (not enough credits, they declined the quote, or the job failed and the credits came back). Projects are deleted 48 hours after the last render, so tell them to download within that time.
+The user has a working MP4 url, or a clear reason the video was not made (not enough credits, they declined the quote, or the job failed and the credits came back). Projects are deleted 7 days after the last render, so tell them to download within that time.

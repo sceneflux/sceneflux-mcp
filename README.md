@@ -8,7 +8,7 @@ The server is Streamable HTTP at `https://sceneflux.ai/mcp`. Send your API key o
 Authorization: Bearer sf_YOUR_API_KEY
 ```
 
-The header name is `Authorization`. The value is the word `Bearer`, a space, and the key. Create the key in the studio under API & MCP (`https://sceneflux.ai/studio/integrations`). It is shown once. A browser session cookie is rejected. A new key has *Read videos and account data* and *Create and manage videos* ticked, which covers making and watching videos. Also tick *Save and edit projects* for `export_video`, and the AI script scopes for `list_references`, `write_script` and `get_script`; without them those tools answer `FORBIDDEN`.
+The header name is `Authorization`. The value is the word `Bearer`, a space, and the key. Create the key in the studio under Developers (`https://sceneflux.ai/studio/integrations`). It is shown once. A browser session cookie is rejected. A new key has *Read videos and account data* and *Create and manage videos* ticked, which covers making and watching videos. Also tick *Save and edit projects* for `export_video`, and the AI script scopes for `list_references`, `write_script` and `get_script`; without them those tools answer `FORBIDDEN`.
 
 The Claude and ChatGPT apps connect by signing in to SceneFlux instead, with no key: see [Connect by signing in](#connect-by-signing-in).
 
@@ -33,7 +33,7 @@ For the Claude and ChatGPT apps. No API key is involved. Each app decides which 
 3. Accept the risk notice and select Create as a plugin. When ChatGPT sends you to SceneFlux, sign in and choose Allow.
 4. Install the plugin, then type `@` in a chat and pick it.
 
-An app connected this way can read your videos and account, make videos, which spends your credits, and write scripts where AI scripts are switched on. It cannot run `export_video`; that needs an API key with *Save and edit projects*. To end the connection, disconnect the app in the studio under API & MCP (`https://sceneflux.ai/studio/integrations`).
+An app connected this way can read your videos and account, make videos, which spends your credits, and write scripts where AI scripts are switched on. It cannot run `export_video`; that needs an API key with *Save and edit projects*. To end the connection, disconnect the app in the studio under Developers (`https://sceneflux.ai/studio/integrations`).
 
 ## Connect with an API key
 
@@ -80,7 +80,7 @@ The project file `.mcp.json` is the same remote server with the key read from th
 
 The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_video`, which walks through pricing a script, creating the video, waiting, and fetching the MP4 link.
 
-`create_video`, `export_video`, and `write_script` are the tools that spend credits. Ask the user before you call them. Reuse the same `idempotencyKey` (8 to 200 characters) when you retry a write, so a timeout does not pay twice.
+`create_video`, `export_video`, `write_script`, and `generate_thumbnail` are the tools that spend credits. Ask the user before you call them. Reuse the same `idempotencyKey` (8 to 200 characters) when you retry a write, so a timeout does not pay twice.
 
 <!-- tools:start -->
 | Tool | Title | Effect | What it does |
@@ -94,7 +94,7 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 | `create_video` | Create a video | Writes, destructive | Start generation from a quote. Credits are held until it finishes. Poll get_video for progress. |
 | `get_video` | Video progress | Read-only | Status, progress percent and, when finished, the project ID. Once status is succeeded and hasRenderedMedia is true, call get_video_link for the MP4. |
 | `get_video_link` | MP4 download link | Read-only | A short-lived (at most 10 minutes) download URL for a finished video's MP4; anyone with the URL can download it. Call again for a fresh one. Errors with PREVIEW_EXPIRED once the project has been deleted. |
-| `list_videos` | Videos | Read-only | The account's videos, newest first, with title, status and progress. projectExpired is true for a video deleted with its project after 48 hours. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
+| `list_videos` | Videos | Read-only | The account's videos, newest first, with title, status and progress. projectExpired is true for a video deleted with its project after 7 days. Pass status to see only those, e.g. failed. Use nextCursor as cursor for the next page. |
 | `cancel_video` | Cancel a video | Writes, destructive | Cancel a running job; held credits are returned. |
 | `list_projects` | Projects | Read-only | The account's editable projects, newest first. |
 | `get_project` | Project composition | Read-only | Title, script, scenes, captions and music of a project's current revision. |
@@ -104,8 +104,12 @@ The server is `sceneflux` version `1.0.0`. It also registers the prompt `make_vi
 | `list_references` | Reference videos | Read-only | Up to 12 videos of a YouTube channel (no Shorts or live streams), or the one video of a video link, to pass to write_script. |
 | `write_script` | Write a script | Writes, destructive | Write a script and title in the voice of 2-3 of a channel's videos (or one video link). Uses one of the plan's monthly AI scripts, else 4 credits; refunded if it fails. Runs in the background (1-5 minutes): poll get_script. Calling again with the same arguments within 24 hours returns the same script instead of paying for another; pass a new idempotencyKey to write another. Facts in the result must be checked before publishing. |
 | `get_script` | Script | Read-only | Status of a script and, once written, its title and text. Pass the text to create_quote to make a video. |
+| `generate_thumbnail` | Make a thumbnail | Writes, destructive | Make a 1280x720 YouTube thumbnail for a video title, optionally in the style of a channel's thumbnails (a channel or video link, or up to 3 video IDs). Uses one of the plan's monthly AI thumbnails, else 4 credits; refunded if it fails. Runs in the background (usually under a minute): poll get_thumbnail. Calling again with the same arguments within 24 hours returns the same thumbnail instead of paying for another; pass a new idempotencyKey to make another. |
+| `get_thumbnail` | Thumbnail | Read-only | Status of a thumbnail from generate_thumbnail. Once status is succeeded, result.url is a short-lived (at most 10 minutes) download link for the 1280x720 JPEG; call again for a fresh one. |
 
 `list_references`, `write_script`, `get_script` are offered only while the deployment has AI scripts switched on. Where they are absent, write the narration yourself and pass it to `create_quote`.
+
+`generate_thumbnail`, `get_thumbnail` are offered only while the deployment has AI thumbnails switched on.
 <!-- tools:end -->
 
 An agent that will make a video should follow `skills/make-video/SKILL.md`.
@@ -129,13 +133,13 @@ Each video costs 65 credits plus about 3.7 credits a minute of narration, and 7 
 | | Monthly price | Monthly credits | About how much video |
 | --- | --- | --- | --- |
 | Trial | $0 | 100 credits once | about one 9-minute video (not a 10-minute video) |
-| Creator | $27 | 1,800 | about 15 videos of 15 minutes |
-| Studio | $59 | 4,320 | about 36 videos of 15 minutes |
-| Agency | $107 | 8,400 | about 70 videos of 15 minutes |
+| Starter | $29 | 1,920 | about 16 videos of 15 minutes |
+| Pro | $69 | 5,040 | about 42 videos of 15 minutes |
+| Scale | $119 | 9,600 | about 80 videos of 15 minutes |
 
 The 100 trial credits are the sign-up grant. They are withheld for a disposable address or a mailbox that already received them. Unused plan credits roll over for one billing period. Credits for a video that cannot be finished come back. Current plans: [sceneflux.ai/pricing](https://sceneflux.ai/pricing).
 
-`write_script` uses one of the plan's monthly AI scripts, or 4 credits if the allowance is used up, and the credits come back if it fails.
+`write_script` uses one of the plan's monthly AI scripts, or 4 credits if the allowance is used up, and the credits come back if it fails. `generate_thumbnail` works the same way with the plan's monthly AI thumbnails.
 
 ## Claude Code plugin
 
